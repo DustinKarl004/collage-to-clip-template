@@ -1,0 +1,1 @@
+# collage-to-clip-template
