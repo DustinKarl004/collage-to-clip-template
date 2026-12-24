@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Holiday Collage Studio</title>
+<link rel="stylesheet" href="fonts/fonts.css" />
+<style>
+  :root {
+    --bg: #0c0c0f; --panel: #15151a; --panel2: #1c1c23; --line: #2a2a33; --ink: #f2efe9; --mute: #8d8a95;
+    --accent: #ff7a59; --accent2: #ffb36b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  button, input, select { font: inherit; color: inherit; }
+
+  header { display: flex; align-items: center; gap: 14px; padding: 14px 22px; border-bottom: 1px solid var(--line); }
+  .logo { width: 30px; height: 30px; border-radius: 9px; background: conic-gradient(from 210deg, #ff7a59, #ffb36b, #e6be6a, #6fe3e1, #c9b6ff, #ff7a59); }
+  header h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+  header p { margin: 0; color: var(--mute); font-size: 13px; }
+  header .sp { flex: 1; }
+
+  .app { flex: 1; display: grid; grid-template-columns: 330px 1fr 190px; min-height: 0; }
+  aside { overflow-y: auto; padding: 18px; }
+  .panel { border-right: 1px solid var(--line); }
+  .picker { border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
+
+  h2 { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); margin: 4px 0 10px; font-weight: 700; }
+  section + section { margin-top: 22px; }
+
+  .tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .thumb { position: relative; aspect-ratio: 3/4; border-radius: 10px; overflow: hidden; background: var(--panel2); border: 1px solid var(--line); cursor: grab; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .thumb .n { position: absolute; left: 6px; top: 6px; font-size: 11px; font-weight: 800; background: rgba(0,0,0,.6); border-radius: 6px; padding: 2px 6px; }
+  .thumb .x { position: absolute; right: 5px; top: 5px; width: 22px; height: 22px; border: 0; border-radius: 50%; background: rgba(0,0,0,.6); cursor: pointer; font-size: 13px; line-height: 1; opacity: 0; transition: .15s; }
+  .thumb:hover .x { opacity: 1; }
+  .thumb.extra { opacity: .35; }
+  .thumb.over { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .thumb.empty { display: grid; place-items: center; color: var(--mute); font-size: 12px; cursor: pointer; border-style: dashed; }
+  .hint { color: var(--mute); font-size: 12px; margin-top: 8px; line-height: 1.5; }
+
+  label.f { display: block; font-size: 12px; color: var(--mute); margin-bottom: 10px; }
+  label.f span { display: block; margin-bottom: 5px; }
+  .f input, .f select { width: 100%; background: var(--panel2); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; outline: none; }
+  .f input:focus, .f select:focus { border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  details summary { cursor: pointer; font-size: 13px; color: var(--ink); margin: 4px 0 10px; }
+  .caps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .caps input { width: 100%; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font-size: 13px; outline: none; }
+
+  .seg { display: flex; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; margin-bottom: 10px; }
+  .seg button { flex: 1; border: 0; background: none; padding: 8px 6px; border-radius: 7px; font-size: 12.5px; cursor: pointer; color: var(--mute); }
+  .seg button.on { background: #2b2b35; color: var(--ink); font-weight: 600; }
+  .info { font-size: 12px; color: var(--mute); line-height: 1.55; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .info b { color: var(--ink); }
+
+  .btn { border: 1px solid var(--line); background: var(--panel2); padding: 9px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .btn:hover { border-color: #444; }
+  .btn.primary { border: 0; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #1a0f08; }
+  .btn:disabled { opacity: .5; cursor: progress; }
+
+  .stage { display: flex; flex-direction: column; align-items: center; min-height: 0; padding: 16px; gap: 12px;
+    background: radial-gradient(800px 600px at 50% 40%, #1a1a22, transparent); }
+  .bar { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 760px; }
+  .bar .t { flex: 1; min-width: 0; }
+  .bar .t b { display: block; font-size: 15px; }
+  .bar .t small { color: var(--mute); font-size: 12px; }
+  .canvas-wrap { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; }
+  #main { border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06); touch-action: none; display: block; }
+  #main.grab { cursor: grab; } #main.grabbing { cursor: grabbing; }
+  .tips { color: var(--mute); font-size: 12px; }
+  .tips kbd { background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font-family: inherit; font-size: 11px; }
+
+  .card { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+  .card canvas { width: 100%; border-radius: 10px; display: block; box-shadow: 0 0 0 1px var(--line); transition: .15s; }
+  .card:hover canvas { box-shadow: 0 0 0 1px #555; }
+  .card.on canvas { box-shadow: 0 0 0 2px var(--accent); }
+  .card b { display: block; font-size: 12.5px; margin-top: 7px; }
+  .card small { color: var(--mute); font-size: 11px; }
+
+  .drop { position: fixed; inset: 0; background: rgba(255,122,89,.12); border: 3px dashed var(--accent); display: none; place-items: center; font-size: 22px; font-weight: 800; z-index: 10; pointer-events: none; }
+  body.dragging .drop { display: grid; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: #23232b; border: 1px solid var(--line); padding: 10px 16px; border-radius: 12px; font-size: 13px; opacity: 0; transition: .25s; pointer-events: none; z-index: 20; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+
+  @media (max-width: 980px) {
+    body { overflow: auto; }
+    .app { grid-template-columns: 1fr; }
+    .picker { flex-direction: row; overflow-x: auto; border: 0; }
+    .card { min-width: 120px; }
+    .stage { min-height: 80vh; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"></div>
+  <div><h1>Holiday Collage Studio</h1><p>Cute 6-photo templates para sa My Day / Story · 9:16</p></div>
+  <div class="sp"></div>
+  <button class="btn" id="addBtn">+ Add photos</button>
+  <input type="file" id="file" accept="image/*" multiple hidden />
+</header>
+
+<div class="app">
+  <aside class="panel">
+    <section>
+      <h2>Photos</h2>
+      <div class="tray" id="tray"></div>
+      <div class="hint">I-drag para palitan ang order · drop new photos anywhere. Only the first 6 are used.</div>
+    </section>
+
+    <section>
+      <h2>Export</h2>
+      <div class="seg" id="res">
+        <button data-v="original" class="on">Original quality</button>
+        <button data-v="story">1080 × 1920</button>
+      </div>
+      <div class="seg" id="fmt">
+        <button data-v="png" class="on">PNG</button>
+        <button data-v="jpeg">JPG</button>
+      </div>
+      <div class="info" id="info"></div>
+    </section>
+  </aside>
+
+  <section class="stage">
+    <div class="bar">
+      <div class="t"><b id="tName"></b><small id="tTag"></small></div>
+      <button class="btn" id="dlAll">Download all</button>
+      <button class="btn primary" id="dl">Download</button>
+    </div>
+    <div class="canvas-wrap" id="wrap"><canvas id="main"></canvas></div>
+    <div class="tips"><kbd>drag</kbd> reposition photo · <kbd>scroll</kbd> zoom · <kbd>double-click</kbd> reset</div>
+  </section>
+
+  <aside class="picker" id="picker"></aside>
+</div>
+
+<div class="drop">Drop photos here</div>
+<div class="toast" id="toast"></div>
+
+<script src="templates.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
