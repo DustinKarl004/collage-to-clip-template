@@ -1,2 +1,5 @@
 @font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:block;src:url(./Inter.woff2) format('woff2');}
 @font-face{font-family:'Space Mono';font-style:normal;font-weight:700;font-display:block;src:url(./SpaceMono-Bold.woff2) format('woff2');}
+@font-face{font-family:'Playfair Display';font-style:normal;font-weight:400 900;font-display:block;src:url(./PlayfairDisplay.woff2) format('woff2');}
+@font-face{font-family:'Playfair Display';font-style:italic;font-weight:400 900;font-display:block;src:url(./PlayfairDisplay-Italic.woff2) format('woff2');}
+@font-face{font-family:'Great Vibes';font-style:normal;font-weight:400;font-display:block;src:url(./GreatVibes.woff2) format('woff2');}

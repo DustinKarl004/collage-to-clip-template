@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Video Clips</title>
+<link rel="stylesheet" href="fonts/fonts.css" />
+<style>
+  :root { --bg: #0c0c0f; --panel: #15151a; --panel2: #1c1c23; --line: #2a2a33; --ink: #f2efe9; --mute: #8d8a95; --accent: #e9c46a; --accent2: #f2a65a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  header { display: flex; align-items: center; gap: 14px; padding: 12px 22px; border-bottom: 1px solid var(--line); }
+  .logo { width: 30px; height: 30px; border-radius: 9px; background: conic-gradient(from 210deg, #e9c46a, #f2a65a, #cdb4db, #8ecae6, #e9c46a); }
+  header h1 { margin: 0; font-size: 16px; font-weight: 800; }
+  header p { margin: 0; color: var(--mute); font-size: 13px; }
+  .sp { flex: 1; }
+  nav a { color: var(--mute); text-decoration: none; font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 9px; }
+  nav a.on { color: var(--ink); background: var(--panel2); }
+  .app { flex: 1; display: grid; grid-template-columns: 360px 1fr; min-height: 0; }
+  aside { overflow-y: auto; padding: 18px; border-right: 1px solid var(--line); }
+  .tabs { display: flex; background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 4px; margin-bottom: 18px; }
+  .tabs button { flex: 1; border: 0; background: none; padding: 10px; border-radius: 9px; cursor: pointer; color: var(--mute); font-weight: 600; font-size: 13px; }
+  .tabs button.on { background: #2b2b35; color: var(--ink); }
+  h2 { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); margin: 18px 0 10px; font-weight: 700; }
+  label.f { display: block; font-size: 12px; color: var(--mute); margin-bottom: 10px; }
+  label.f span { display: block; margin-bottom: 5px; }
+  .f input, .f textarea, .f select { width: 100%; background: var(--panel2); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; outline: none; }
+  .f textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
+  .f input:focus, .f textarea:focus { border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .seg { display: flex; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .seg button { flex: 1; border: 0; background: none; padding: 8px 6px; border-radius: 7px; font-size: 12.5px; cursor: pointer; color: var(--mute); }
+  .seg button.on { background: #2b2b35; color: var(--ink); font-weight: 600; }
+  .hint { color: var(--mute); font-size: 12px; line-height: 1.5; margin-top: 8px; }
+  .months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .tile { position: relative; aspect-ratio: 3/4; border-radius: 10px; overflow: hidden; background: var(--panel2); border: 1px dashed #3a3a46; cursor: pointer; display: grid; place-items: center; }
+  .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tile .m { position: relative; font-size: 11px; font-weight: 800; color: var(--mute); }
+  .tile.has { border-style: solid; }
+  .tile.has .m { position: absolute; left: 5px; bottom: 5px; color: #fff; background: rgba(0,0,0,.55); border-radius: 5px; padding: 1px 5px; }
+  .tile .x { position: absolute; right: 4px; top: 4px; width: 20px; height: 20px; border: 0; border-radius: 50%; background: rgba(0,0,0,.65); cursor: pointer; font-size: 11px; display: none; }
+  .tile.has .x { display: block; }
+  .btn { border: 1px solid var(--line); background: var(--panel2); padding: 9px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .btn.primary { border: 0; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #1d1406; }
+  .btn:disabled { opacity: .55; cursor: progress; }
+  .stage { display: flex; flex-direction: column; align-items: center; min-height: 0; padding: 16px; gap: 12px; background: radial-gradient(800px 600px at 50% 40%, #1a1a22, transparent); }
+  .bar { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 760px; }
+  .bar .t { flex: 1; min-width: 0; }
+  .bar .t b { display: block; font-size: 15px; }
+  .bar .t small { color: var(--mute); font-size: 12px; }
+  .wrap { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; }
+  #preview { border-radius: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06); display: block; }
+  .controls { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 560px; }
+  .controls input[type=range] { flex: 1; accent-color: var(--accent); }
+  .controls .time { font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; min-width: 86px; text-align: right; }
+  .play { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--ink); color: #111; cursor: pointer; font-size: 14px; }
+  .progress { width: 100%; max-width: 560px; height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; display: none; }
+  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: #23232b; border: 1px solid var(--line); padding: 10px 16px; border-radius: 12px; font-size: 13px; opacity: 0; transition: .25s; pointer-events: none; z-index: 20; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+  .pane[hidden] { display: none; }
+.dl{display:flex;gap:8px;align-items:center}
+.dl select{background:#1c1a24;color:inherit;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:9px 10px;font:inherit;font-size:13px;max-width:240px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"></div>
+  <div><h1>Video Clips</h1><p>New Year message + your year in 12 months · one MP4</p></div>
+  <div class="sp"></div>
+  <nav><a href="index.html">Collage</a><a href="clips.html" class="on">Video Clips</a></nav>
+</header>
+
+<div class="app">
+  <aside>
+    <h2 style="margin-top:0">1 · New Year message (plays first)</h2>
+    <label class="f"><span>Your message</span><textarea id="ny-message"></textarea></label>
+    <label class="f"><span>Signature (optional)</span><input id="ny-signature" placeholder="— your name" /></label>
+    <label class="f"><span>Greeting</span><input id="ny-title" /></label>
+
+
+    <h2>2 · One photo per month</h2>
+    <div class="months" id="months"></div>
+    <div style="display:flex; gap:8px; margin-top:10px">
+      <button class="btn" id="rc-many">Upload many (fills in order)</button>
+      <button class="btn" id="rc-clear">Clear</button>
+    </div>
+    <input type="file" id="rc-file" accept="image/*" hidden />
+    <input type="file" id="rc-files" accept="image/*" multiple hidden />
+    <div class="hint">Click a month to add or replace its photo. Empty months are skipped.</div>
+    <div class="row" style="margin-top:12px">
+      <label class="f"><span>Year</span><input id="rc-year" type="number" /></label>
+      <label class="f"><span>Intro title</span><input id="rc-title" /></label>
+    </div>
+    <label class="f"><span>Intro subtitle</span><input id="rc-subtitle" /></label>
+    <label class="f"><span>After the 12 months</span><input id="rc-thanks" /></label>
+
+    <h2>3 · Sound</h2>
+    <div class="seg" id="snd">
+      <button data-v="music" class="on">Music + fireworks</button>
+      <button data-v="fx">Fireworks</button>
+      <button data-v="custom">My audio</button>
+      <button data-v="none">None</button>
+    </div>
+    <input type="file" id="snd-file" accept="audio/*" hidden />
+    <div class="hint" id="snd-info">“Auld Lang Syne” (traditional New Year song, public domain) on soft piano &amp; bells, with firework sounds synced to the video.</div>
+
+    <h2>4 · Video size</h2>
+    <div class="seg" id="size">
+      <button data-v="photo" class="on">Same as photos</button>
+      <button data-v="story">Story 1080×1920</button>
+    </div>
+    <div class="hint" id="size-info"></div>
+  </aside>
+
+  <section class="stage">
+    <div class="bar">
+      <div class="t"><b id="clipName"></b><small id="clipMeta"></small></div>
+      <div class="dl">
+        <select id="part" title="Which part to download">
+          <option value="">Complete clip</option>
+          <option value="finale">Ending only (Goodbye 2026 · Hello 2027 · Happy New Year)</option>
+        </select>
+        <button class="btn primary" id="download">Download MP4</button>
+      </div>
+    </div>
+    <div class="wrap" id="wrap"><canvas id="preview"></canvas></div>
+    <div class="progress" id="progress"><i></i></div>
+    <div class="controls">
+      <button class="play" id="play">❚❚</button>
+      <button class="btn" id="sound" style="padding:8px 12px">🔇 Sound off</button>
+      <input type="range" id="scrub" min="0" max="1000" value="0" />
+      <span class="time" id="time">0:00 / 0:00</span>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="clips.js"></script>
+<script>
+(function () {
+  const { MONTHS, clip, renderAudio, toWav } = window.Clips;
+  const $ = (s) => document.querySelector(s);
+  const now = new Date();
+  const fromY = now.getMonth() === 11 ? now.getFullYear() : now.getFullYear() - 1;
+  const FPS = 30;
+
+  const state = {
+    months: Array(12).fill(null), year: fromY, title: '', subtitle: '12 months · 12 memories', thanks: '',
+    message: 'Before this year ends — thank you for giving me the chance to know you.\nKahit minsan lang tayo nagkikita, mas nakikilala kita, at mas lalo pa kitang nagugustuhan.\nYou\'re beautiful not just outside, but inside — you have a beautiful soul.\nI appreciate everything. Cheers to more moments together this New Year,\nand more blessings to our families.',
+    signature: '', greeting: 'Happy New Year',
+    sound: 'music', custom: null, size: 'photo',
+    playing: true, t: 0, last: 0, soundOn: false,
+  };
+
+  const even = (n) => Math.max(2, Math.round(n / 2) * 2);
+  const firstPhoto = () => state.months.find(Boolean) || null;
+  function outSize() {
+    const p = firstPhoto();
+    if (state.size === 'photo' && p) return { w: even(p.naturalWidth), h: even(p.naturalHeight) };
+    return { w: 1080, h: 1920 };
+  }
+  function opts() {
+    const y = state.year;
+    return {
+      months: state.months, year: y,
+      introTitle: state.title.trim() || `Our ${y}`, subtitle: state.subtitle,
+      thanks: state.thanks.trim() || `Thank you, ${y}`,
+      message: state.message, signature: state.signature.trim(), title: state.greeting.trim() || 'Happy New Year',
+      fromYear: y, toYear: y + 1,
+    };
+  }
+  const dur = () => clip.duration(opts());
+  const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  let tt;
+  function toast(m) { const el = $('#toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 3000); }
+
+  // ---------- preview ----------
+  const cv = $('#preview'), wrap = $('#wrap');
+  function sizePreview() {
+    const { w, h } = outSize();
+    const dpr = window.devicePixelRatio || 1;
+    let ch = wrap.clientHeight, cw = (ch * w) / h;
+    if (cw > wrap.clientWidth) { cw = wrap.clientWidth; ch = (cw * h) / w; }
+    cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+    cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+  }
+  new ResizeObserver(sizePreview).observe(wrap);
+  function renderPreview() {
+    const { w, h } = outSize();
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.imageSmoothingQuality = 'high';
+    clip.frame(ctx, w, h, state.t, opts());
+  }
+  let exporting = false;
+  function loop(ts) {
+    const d = dur();
+    if (state.playing && !exporting) {
+      state.t += (ts - state.last) / 1000;
+      if (state.t > d) { state.t = 0; restartAudio(); }
+    }
+    state.last = ts;
+    if (!exporting) renderPreview();
+    $('#scrub').value = Math.round((state.t / d) * 1000);
+    $('#time').textContent = `${fmt(state.t)} / ${fmt(d)}`;
+    requestAnimationFrame(loop);
+  }
+  $('#play').onclick = () => { state.playing = !state.playing; $('#play').textContent = state.playing ? '❚❚' : '▶'; restartAudio(); };
+  $('#scrub').oninput = (e) => { state.playing = false; $('#play').textContent = '▶'; state.t = (e.target.value / 1000) * dur(); restartAudio(); };
+
+  // ---------- preview audio ----------
+  let actx = null, abuf = null, asrc = null, regenTimer = null;
+  function stopAudio() { if (asrc) { try { asrc.stop(); } catch (e) {} asrc = null; } }
+  function restartAudio() {
+    stopAudio();
+    if (!state.soundOn || !state.playing || !abuf || !actx || exporting) return;
+    asrc = actx.createBufferSource();
+    asrc.buffer = abuf;
+    asrc.connect(actx.destination);
+    asrc.start(0, Math.min(state.t, abuf.duration - 0.05));
+  }
+  function regenAudio() {
+    clearTimeout(regenTimer);
+    regenTimer = setTimeout(async () => {
+      if (!state.soundOn) return;
+      abuf = state.sound === 'none' ? null : await renderAudio(opts(), state.sound, state.custom);
+      restartAudio();
+    }, 450);
+  }
+  $('#sound').onclick = () => {
+    state.soundOn = !state.soundOn;
+    $('#sound').textContent = state.soundOn ? '🔊 Sound on' : '🔇 Sound off';
+    if (state.soundOn) {
+      if (!actx) actx = new AudioContext({ sampleRate: 48000 });
+      actx.resume();
+      regenAudio();
+    } else stopAudio();
+  };
+
+  function changed() {
+    const { w, h } = outSize();
+    const p = firstPhoto();
+    $('#clipName').textContent = `New Year message + ${opts().introTitle}`;
+    $('#clipMeta').textContent = `${w} × ${h}px · ${FPS}fps · ${dur().toFixed(1)}s`;
+    $('#size-info').textContent = p
+      ? `Your photos are ${p.naturalWidth}×${p.naturalHeight} — the video is exported at ${state.size === 'photo' ? 'that exact size' : '1080×1920'}.`
+      : 'No month photos yet — the clip is just the New Year message (1080×1920).';
+    sizePreview();
+    regenAudio();
+  }
+
+  // ---------- fields ----------
+  const bind = (sel, key, num) => {
+    const el = $(sel);
+    el.value = state[key];
+    el.oninput = () => { state[key] = num ? +el.value || state[key] : el.value; placeholders(); changed(); };
+  };
+  function placeholders() {
+    const y = state.year;
+    $('#rc-title').placeholder = `Our ${y}`;
+    $('#rc-thanks').placeholder = `Thank you, ${y}`;
+  }
+  bind('#rc-year', 'year', true);
+  bind('#rc-title', 'title');
+  bind('#rc-subtitle', 'subtitle');
+  bind('#rc-thanks', 'thanks');
+  bind('#ny-message', 'message');
+  bind('#ny-signature', 'signature');
+  bind('#ny-title', 'greeting');
+  placeholders();
+  function seg(id, fn) {
+    $(id).querySelectorAll('button').forEach((b) => (b.onclick = () => {
+      $(id).querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+      fn(b.dataset.v);
+    }));
+  }
+  seg('#size', (v) => { state.size = v; changed(); });
+  const sndInfo = {
+    music: '“Auld Lang Syne” (traditional New Year song, public domain) on soft piano & bells, with firework sounds synced to the video.',
+    fx: 'Only the firework sounds (whistle, boom, crackle), synced to the fireworks in the video.',
+    none: 'No audio — add music later in Facebook/Instagram.',
+  };
+  seg('#snd', (v) => {
+    state.sound = v;
+    if (v === 'custom') {
+      if (!state.custom) $('#snd-file').click();
+      $('#snd-info').textContent = state.custom ? `Using your audio: ${state.customName} (fades out at the end).` : 'Choose an audio file…';
+    } else $('#snd-info').textContent = sndInfo[v];
+    regenAudio();
+  });
+  $('#snd-file').onchange = async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const dec = new OfflineAudioContext(2, 48000, 48000);
+      state.custom = await dec.decodeAudioData(await f.arrayBuffer());
+      state.customName = f.name;
+      $('#snd-info').textContent = `Using your audio: ${f.name} (fades out at the end).`;
+      regenAudio();
+    } catch (err) { toast('Hindi ma-open ang audio file'); }
+  };
+
+  // ---------- month uploads ----------
+  let target = 0;
+  function renderMonths() {
+    const box = $('#months');
+    box.innerHTML = '';
+    MONTHS.forEach((m, i) => {
+      const img = state.months[i];
+      const d = document.createElement('div');
+      d.className = 'tile' + (img ? ' has' : '');
+      d.innerHTML = (img ? `<img src="${img.src}" alt="">` : '') + `<span class="m">${m.slice(0, 3).toUpperCase()}</span><button class="x" title="Remove">✕</button>`;
+      d.onclick = () => { target = i; $('#rc-file').click(); };
+      d.querySelector('.x').onclick = (e) => { e.stopPropagation(); state.months[i] = null; renderMonths(); changed(); };
+      box.appendChild(d);
+    });
+  }
+  async function loadImg(file) {
+    const img = new Image();
+    img.src = URL.createObjectURL(file);
+    await img.decode();
+    return img;
+  }
+  $('#rc-file').onchange = async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try { state.months[target] = await loadImg(f); } catch (err) { toast('Hindi ma-open ang image'); }
+    renderMonths(); changed();
+  };
+  $('#rc-many').onclick = () => $('#rc-files').click();
+  $('#rc-files').onchange = async (e) => {
+    const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    e.target.value = '';
+    for (const f of files) {
+      const slot = state.months.findIndex((m) => !m);
+      if (slot < 0) break;
+      try { state.months[slot] = await loadImg(f); } catch (err) {}
+    }
+    renderMonths(); changed();
+  };
+  $('#rc-clear').onclick = () => { state.months = Array(12).fill(null); renderMonths(); changed(); };
+
+  // ---------- export ----------
+  const toBlob = (c, type, q) => new Promise((r) => c.toBlob(r, type, q));
+  function save(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  async function exportVideo() {
+    const o = { ...opts(), only: $('#part').value || undefined }, { w, h } = outSize();
+    const d = clip.duration(o), frames = Math.ceil(d * FPS);
+    const name = `${o.year}-to-${o.toYear}${o.only === 'finale' ? '-ending' : ''}.mp4`;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    const bar = $('#progress'), fill = bar.querySelector('i'), btn = $('#download');
+    exporting = true; stopAudio(); btn.disabled = true; bar.style.display = 'block';
+    try {
+      const ping = await fetch('api/ping').then((r) => r.ok).catch(() => false);
+      if (!ping) throw new Error('Open this page with "node serve.js" to export MP4');
+      const { id } = await (await fetch('api/render/start', { method: 'POST', body: JSON.stringify({ fps: FPS }) })).json();
+      for (let i = 0; i < frames; i++) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.imageSmoothingQuality = 'high';
+        clip.frame(ctx, w, h, i / FPS, o);
+        const jpg = await toBlob(c, 'image/jpeg', 0.94);
+        const r = await fetch(`api/render/${id}/frame`, { method: 'POST', body: jpg });
+        if (!r.ok) throw new Error('Encoder stopped');
+        fill.style.width = ((i + 1) / frames) * 100 + '%';
+        btn.textContent = `Rendering ${Math.round(((i + 1) / frames) * 100)}%`;
+        if (i % 15 === 0) { state.t = i / FPS; renderPreview(); }
+      }
+      if (state.sound !== 'none' && !(state.sound === 'custom' && !state.custom)) {
+        btn.textContent = 'Adding sound…';
+        const buf = await renderAudio(o, state.sound, state.custom);
+        await fetch(`api/render/${id}/audio`, { method: 'POST', body: toWav(buf) });
+      }
+      btn.textContent = 'Encoding…';
+      const res = await fetch(`api/render/${id}/end`, { method: 'POST' });
+      if (!res.ok) throw new Error((await res.json()).error || 'Encoding failed');
+      save(await res.blob(), name);
+      toast(`Saved ${name} · ${w}×${h}`);
+    } catch (e) {
+      console.error(e);
+      toast(e.message);
+    }
+    exporting = false; btn.disabled = false; btn.textContent = 'Download MP4';
+    bar.style.display = 'none'; fill.style.width = '0';
+    restartAudio();
+  }
+  $('#download').onclick = exportVideo;
+
+  // ---------- boot ----------
+  renderMonths();
+  const fonts = ['400 40px "Playfair Display"', 'italic 700 40px "Playfair Display"', '900 40px "Playfair Display"', '400 40px "Great Vibes"', '600 40px Inter'];
+  Promise.all(fonts.map((f) => document.fonts.load(f).catch(() => {}))).then(() => {
+    changed();
+    requestAnimationFrame((ts) => { state.last = ts; loop(ts); });
+  });
+})();
+</script>
+</body>
+</html>

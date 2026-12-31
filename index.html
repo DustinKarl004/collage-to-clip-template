@@ -20,6 +20,8 @@
   header h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
   header p { margin: 0; color: var(--mute); font-size: 13px; }
   header .sp { flex: 1; }
+  nav a { color: var(--mute); text-decoration: none; font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 9px; }
+  nav a.on { color: var(--ink); background: var(--panel2); }
 
   .app { flex: 1; display: grid; grid-template-columns: 330px 1fr 190px; min-height: 0; }
   aside { overflow-y: auto; padding: 18px; }
@@ -98,6 +100,7 @@
   <div class="logo"></div>
   <div><h1>Holiday Collage Studio</h1><p>Cute 6-photo templates para sa My Day / Story · 9:16</p></div>
   <div class="sp"></div>
+  <nav><a href="index.html" class="on">Collage</a><a href="clips.html">Video Clips</a></nav>
   <button class="btn" id="addBtn">+ Add photos</button>
   <input type="file" id="file" accept="image/*" multiple hidden />
 </header>

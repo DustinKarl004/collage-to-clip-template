@@ -16,3 +16,9 @@ node serve.js
   (e.g. 960×1280 photos → ~2200–2700px wide output). **1080×1920** gives the standard Story size.
 
 No dependencies and no internet needed (fonts are bundled in `fonts/`).
+
+## Video clips (`/clips.html`)
+
+- **New Year Message:** type your message; the clip goes "Goodbye 2026 → Hello 2027", shows your message, then "Happy New Year" with fireworks. Length adapts to the message.
+- **12 Months:** upload one photo per month; each month gets a full-bleed page (slow zoom, month name), plus an intro and a 12-photo ending.
+- **Download MP4** renders every frame and encodes with ffmpeg (H.264, 30fps). "Same as photos" exports at your photos' exact resolution; "Story" exports 1080×1920. Needs `node serve.js` running and `ffmpeg` installed.
